@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DS Planner Finance</title>
+  <meta name="description" content="Controle financeiro pessoal com lançamento automático de parcelas e sincronização no Google Drive." />
+  <meta name="application-name" content="DS Planner Finance" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DS Planner Finance" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0b0f19;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    }
+    #app-frame {
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background-color: #0b0f19;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background-color: #0b0f19;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splash img {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      object-fit: contain;
+    }
+    #splash p {
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    #install-banner {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #131a29;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    #install-banner.show { display: flex; }
+    #install-banner img { width: 28px; height: 28px; border-radius: 6px; }
+    #install-btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #install-btn:hover { background: #3b82f6; }
+    #dismiss-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: 0;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="./icon-192.png" alt="DS Planner Finance" />
+    <p>Carregando DS Planner Finance...</p>
+  </div>
+
+  <iframe
+    id="app-frame"
+    title="DS Planner Finance"
+    src="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec"
+    allow="clipboard-write"
+  ></iframe>
+
+  <div id="install-banner">
+    <img src="./icon-192.png" alt="DS" />
+    <button id="install-btn" type="button">Instalar DS Planner Finance</button>
+    <button id="dismiss-btn" type="button" aria-label="Fechar">&times;</button>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    var frame = document.getElementById('app-frame');
+    var splash = document.getElementById('splash');
+    frame.addEventListener('load', function () {
+      splash.classList.add('hide');
+    });
+    setTimeout(function () { splash.classList.add('hide'); }, 4500);
+
+    var deferredPrompt = null;
+    var banner = document.getElementById('install-banner');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.classList.add('show');
+    });
+
+    document.getElementById('install-btn').addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        banner.classList.remove('show');
+      });
+    });
+
+    document.getElementById('dismiss-btn').addEventListener('click', function () {
+      banner.classList.remove('show');
+    });
+  </script>
+</body>
+</html>
