@@ -18,125 +18,206 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
-      min-height: 100dvh;
+      height: 100%;
       background-color: #0b0f19;
       color: #f8fafc;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
     }
-    .card {
+    #app-frame {
       width: 100%;
-      max-width: 380px;
-      background: #131a29;
-      border: 1px solid #1e293b;
-      border-radius: 28px;
-      padding: 32px 24px;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background-color: #0b0f19;
+    }
+    #splash, #ios-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background-color: #0b0f19;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
       text-align: center;
-      gap: 16px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.3s ease;
     }
-    .logo {
-      width: 92px;
-      height: 92px;
+    .hide {
+      opacity: 0;
+      pointer-events: none;
+      display: none !important;
+    }
+    .logo-img {
+      width: 88px;
+      height: 88px;
       object-fit: contain;
       filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6));
     }
-    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
-    h1 span { color: #94a3b8; font-weight: 500; }
-    .sub { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+    .ios-card {
+      width: 100%;
+      max-width: 360px;
+      background: #131a29;
+      border: 1px solid #1e293b;
+      border-radius: 26px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+    .ios-title { font-size: 21px; font-weight: 800; color: #ffffff; }
+    .ios-title span { color: #94a3b8; font-weight: 500; }
+    .ios-sub { font-size: 13px; color: #94a3b8; line-height: 1.5; }
     .btn-primary {
       width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-block;
       text-decoration: none;
       background: #2563eb;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-radius: 14px;
-      border: 0;
-      cursor: pointer;
     }
-    .btn-primary:hover { background: #3b82f6; }
-    .btn-install {
-      width: 100%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(37, 99, 235, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      color: #93c5fd;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 12px 16px;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-    .btn-install.show { display: inline-flex; }
-    .tip {
+    .ios-tip {
       width: 100%;
       background: #0b0f19;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px;
       font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.55;
-      text-align: left;
+      line-height: 1.5;
     }
-    .tip strong { color: #ffffff; }
+    .fallback-link {
+      color: #60a5fa;
+      font-size: 12px;
+      text-decoration: underline;
+      margin-top: 6px;
+    }
+    #install-banner {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #131a29;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    #install-banner.show { display: flex; }
+    #install-banner img { width: 28px; height: 28px; border-radius: 6px; }
+    #install-btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #dismiss-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: 0;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <img class="logo" src="./icon-192.png" alt="DS Finanças" />
-    <h1>DS <span>Finanças</span></h1>
-    <p class="sub">Controle financeiro pessoal com parcelas automáticas e backup privado no seu Google Drive.</p>
-    <a id="open-btn" class="btn-primary" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
-      Abrir DS Finanças
+  <div id="splash">
+    <img class="logo-img" src="./icon-192.png" alt="DS Finanças" />
+    <p style="color:#94a3b8;font-size:13px;font-weight:600;">Carregando DS Finanças...</p>
+    <a class="fallback-link" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
+      Se pedir login Google, toque aqui para abrir direto
     </a>
-    <button id="install-btn" class="btn-install" type="button">
-      Instalar DS Finanças (com logo DS)
-    </button>
-    <div class="tip">
-      <strong>Como criar o atalho com a logo DS:</strong><br />
-      • <strong>iPhone/iPad (Safari):</strong> toque em <strong>Compartilhar</strong> &gt; <strong>Adicionar à Tela de Início</strong>.<br />
-      • <strong>Android/PC (Chrome):</strong> clique no botão acima ou no menu <strong>⋮</strong> &gt; <strong>Instalar aplicativo</strong>.
+  </div>
+
+  <div id="ios-screen" class="hide">
+    <div class="ios-card">
+      <img class="logo-img" src="./icon-192.png" alt="DS Finanças" />
+      <div class="ios-title">DS <span>Finanças</span></div>
+      <p class="ios-sub">No iPhone/iPad, o login seguro com sua conta Google abre direto no navegador.</p>
+      <a class="btn-primary" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
+        Abrir DS Finanças
+      </a>
+      <div class="ios-tip">
+        <strong>Quer o ícone DS na Tela de Início?</strong><br />
+        Antes de abrir, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>.
+      </div>
     </div>
   </div>
+
+  <iframe id="app-frame" title="DS Finanças" allow="microphone; clipboard-write"></iframe>
+
+  <div id="install-banner">
+    <img src="./icon-192.png" alt="DS" />
+    <button id="install-btn" type="button">Instalar DS Finanças</button>
+    <button id="dismiss-btn" type="button" aria-label="Fechar">&times;</button>
+  </div>
+
   <script>
     var GAS_URL = 'https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec';
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
     }
-    if (isStandalone) {
-      window.location.replace(GAS_URL);
+
+    var frame = document.getElementById('app-frame');
+    var splash = document.getElementById('splash');
+    var iosScreen = document.getElementById('ios-screen');
+
+    if (isIOS) {
+      if (isStandalone) {
+        window.location.replace(GAS_URL);
+      } else {
+        splash.classList.add('hide');
+        frame.style.display = 'none';
+        iosScreen.classList.remove('hide');
+      }
+    } else {
+      frame.src = GAS_URL;
+      frame.addEventListener('load', function () {
+        splash.classList.add('hide');
+      });
+      setTimeout(function () { splash.classList.add('hide'); }, 4500);
     }
+
     var deferredPrompt = null;
-    var installBtn = document.getElementById('install-btn');
+    var banner = document.getElementById('install-banner');
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredPrompt = e;
-      installBtn.classList.add('show');
+      banner.classList.add('show');
     });
-    installBtn.addEventListener('click', function () {
+
+    document.getElementById('install-btn').addEventListener('click', function () {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(function () {
         deferredPrompt = null;
-        installBtn.classList.remove('show');
+        banner.classList.remove('show');
       });
+    });
+
+    document.getElementById('dismiss-btn').addEventListener('click', function () {
+      banner.classList.remove('show');
     });
   </script>
 </body>
