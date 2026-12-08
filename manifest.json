@@ -1,6 +1,6 @@
 {
-  "name": "DS Planner Finance",
-  "short_name": "DS Planner Finance",
+  "name": "DS Finanças",
+  "short_name": "DS Finanças",
   "description": "Controle financeiro pessoal com lançamento automático de parcelas e sincronização no Google Drive.",
   "start_url": "./",
   "scope": "./",
