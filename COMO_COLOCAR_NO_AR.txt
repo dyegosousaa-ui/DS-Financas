@@ -1,16 +1,1 @@
-===================================================================
-  DS PLANNER FINANCE — PUBLICAR PWA COM ÍCONE AUTOMÁTICO (1 MINUTO)
-===================================================================
 
-1. Extraia este arquivo ZIP para uma pasta (ex.: "ds_planner_pwa").
-2. Acesse https://app.netlify.com/drop (é gratuito — basta entrar com sua conta Google).
-3. Arraste a pasta extraída inteira para dentro da área tracejada na página do Netlify.
-4. Em poucos segundos ele gera o seu link definitivo (ex.: https://ds-planner-finance.netlify.app).
-   - Em "Site configuration > Change site name" você pode escolher o nome que quiser no link!
-
-PRONTO!
-A partir de agora, compartilhe esse link do Netlify:
-- No computador (Chrome/Edge): aparece o ícone de instalar na barra de endereço + botão "Instalar DS Planner Finance" já com a logo DS automática.
-- No tablet/celular Android: aparece "Instalar aplicativo" já com a logo DS automática na tela inicial.
-- No iPhone/iPad (Safari): "Compartilhar > Adicionar à Tela de Início" já puxa automaticamente a logo DS e o nome DS Planner Finance.
-- E todas as finanças, login Google e Drive pessoal de cada usuário continuam funcionando 100% pelo seu Google Apps Script!
