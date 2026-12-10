@@ -11,9 +11,12 @@
   <meta name="apple-mobile-web-app-title" content="DS Finanças" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0b0f19" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=3" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=3" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -51,14 +54,15 @@
       display: none !important;
     }
     .logo-img {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6));
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      object-fit: cover;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
     }
     .ios-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 365px;
       background: #131a29;
       border: 1px solid #1e293b;
       border-radius: 26px;
@@ -86,13 +90,15 @@
     .ios-tip {
       width: 100%;
       background: #0b0f19;
-      border: 1px solid #1e293b;
+      border: 1px solid #334155;
       border-radius: 14px;
-      padding: 12px;
+      padding: 13px;
       font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.55;
+      text-align: left;
     }
+    .ios-tip strong { color: #ffffff; }
     .fallback-link {
       color: #60a5fa;
       font-size: 12px;
@@ -134,11 +140,155 @@
       cursor: pointer;
       padding: 2px 6px;
     }
+
+    /* Top-level PWA Voice Overlay (bypasses Google Apps Script iframe mic block) */
+    #pwa-voice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #pwa-voice-overlay.open { display: flex; }
+    .pwa-voice-card {
+      width: 100%;
+      max-width: 390px;
+      background: #131a29;
+      border: 1px solid #334155;
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+    .pwa-voice-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pwa-voice-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .pwa-voice-close {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    @keyframes pwaMicPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+    }
+    #pwa-mic-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      border: 0;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    #pwa-mic-btn:active { transform: scale(0.95); }
+    #pwa-mic-btn.recording {
+      background: linear-gradient(135deg, #f43f5e, #dc2626);
+      animation: pwaMicPulse 1.3s infinite;
+    }
+    #pwa-voice-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: #7dd3fc;
+      line-height: 1.45;
+    }
+    #pwa-voice-preview {
+      width: 100%;
+      min-height: 68px;
+      max-height: 130px;
+      overflow-y: auto;
+      background: #0b0f19;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: #f8fafc;
+      text-align: left;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .pwa-voice-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .pwa-btn-sec {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b0f19;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pwa-btn-pri {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 0;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #pwa-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #pwa-toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div id="splash">
-    <img class="logo-img" src="./icon-192.png" alt="DS Finanças" />
+    <img class="logo-img" src="./apple-touch-icon.png?v=3" alt="DS Finanças" />
     <p style="color:#94a3b8;font-size:13px;font-weight:600;">Carregando DS Finanças...</p>
     <a class="fallback-link" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
       Se pedir login Google, toque aqui para abrir direto
@@ -147,78 +297,381 @@
 
   <div id="ios-screen" class="hide">
     <div class="ios-card">
-      <img class="logo-img" src="./icon-192.png" alt="DS Finanças" />
+      <img class="logo-img" src="./apple-touch-icon.png?v=3" alt="DS Finanças" />
       <div class="ios-title">DS <span>Finanças</span></div>
-      <p class="ios-sub">No iPhone/iPad, o login seguro com sua conta Google abre direto no navegador.</p>
+      <p class="ios-sub">No iPhone/iPad, o login seguro com sua conta Google abre direto no Safari.</p>
+      <div class="ios-tip">
+        <strong>Para a logo DS aparecer no ícone do iPhone:</strong><br />
+        1. <strong>Nesta tela aqui</strong> (antes de tocar em Abrir), toque em <strong>Compartilhar</strong> (quadrado com seta) no rodapé do Safari.<br />
+        2. Escolha <strong>Adicionar à Tela de Início</strong>.<br />
+        3. Depois abra o app pelo ícone <strong>DS Finanças</strong> criado na tela inicial.
+      </div>
       <a class="btn-primary" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
         Abrir DS Finanças
       </a>
-      <div class="ios-tip">
-        <strong>Quer o ícone DS na Tela de Início?</strong><br />
-        Antes de abrir, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>.
-      </div>
     </div>
   </div>
 
-  <iframe id="app-frame" title="DS Finanças" allow="microphone; clipboard-write"></iframe>
+  <iframe id="app-frame" title="DS Finanças" allow="microphone *; clipboard-write *"></iframe>
 
   <div id="install-banner">
-    <img src="./icon-192.png" alt="DS" />
+    <img src="./apple-touch-icon.png?v=3" alt="DS" />
     <button id="install-btn" type="button">Instalar DS Finanças</button>
     <button id="dismiss-btn" type="button" aria-label="Fechar">&times;</button>
   </div>
 
+  <!-- Top-level Voice Capture Overlay (guarantees real user gesture & mic permission on GitHub Pages) -->
+  <div id="pwa-voice-overlay" role="dialog" aria-modal="true" aria-label="Microfone Inteligente">
+    <div class="pwa-voice-card">
+      <div class="pwa-voice-head">
+        <h3>Microfone Inteligente</h3>
+        <button id="pwa-voice-close" class="pwa-voice-close" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <button id="pwa-mic-btn" type="button" aria-label="Gravar voz">
+        <svg id="pwa-mic-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+      </button>
+      <p id="pwa-voice-status">Toque no microfone acima e fale o lançamento</p>
+      <div id="pwa-voice-preview">O texto falado aparecerá aqui em tempo real...</div>
+      <div class="pwa-voice-actions">
+        <button id="pwa-voice-clear" class="pwa-btn-sec" type="button">Limpar</button>
+        <button id="pwa-voice-done" class="pwa-btn-pri" type="button">Usar este texto</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pwa-toast"></div>
+
   <script>
-    var GAS_URL = 'https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec';
-    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    (function () {
+      var GAS_URL = 'https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec';
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
-
-    var frame = document.getElementById('app-frame');
-    var splash = document.getElementById('splash');
-    var iosScreen = document.getElementById('ios-screen');
-
-    if (isIOS) {
-      if (isStandalone) {
-        window.location.replace(GAS_URL);
-      } else {
-        splash.classList.add('hide');
-        frame.style.display = 'none';
-        iosScreen.classList.remove('hide');
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js?v=3').then(function (reg) {
+            try { reg.update(); } catch (e) {}
+          }).catch(function () {});
+        });
       }
-    } else {
-      frame.src = GAS_URL;
-      frame.addEventListener('load', function () {
-        splash.classList.add('hide');
+
+      var frame = document.getElementById('app-frame');
+      var splash = document.getElementById('splash');
+      var iosScreen = document.getElementById('ios-screen');
+      var appFrameSource = null;
+
+      function postToApp(payload) {
+        var target = appFrameSource || (frame && frame.contentWindow);
+        if (target) {
+          try { target.postMessage(payload, '*'); } catch (e) {}
+        }
+      }
+
+      var pwaToastTimer = null;
+      function showPwaToast(msg) {
+        var el = document.getElementById('pwa-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(pwaToastTimer);
+        pwaToastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      if (isIOS) {
+        if (isStandalone) {
+          window.location.replace(GAS_URL);
+        } else {
+          splash.classList.add('hide');
+          frame.style.display = 'none';
+          iosScreen.classList.remove('hide');
+        }
+      } else {
+        frame.src = GAS_URL;
+        frame.addEventListener('load', function () {
+          splash.classList.add('hide');
+        });
+        setTimeout(function () { splash.classList.add('hide'); }, 4500);
+      }
+
+      // Install Banner
+      var deferredPrompt = null;
+      var banner = document.getElementById('install-banner');
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        banner.classList.add('show');
       });
-      setTimeout(function () { splash.classList.add('hide'); }, 4500);
-    }
-
-    var deferredPrompt = null;
-    var banner = document.getElementById('install-banner');
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      banner.classList.add('show');
-    });
-
-    document.getElementById('install-btn').addEventListener('click', function () {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function () {
-        deferredPrompt = null;
+      document.getElementById('install-btn').addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          banner.classList.remove('show');
+        });
+      });
+      document.getElementById('dismiss-btn').addEventListener('click', function () {
         banner.classList.remove('show');
       });
-    });
 
-    document.getElementById('dismiss-btn').addEventListener('click', function () {
-      banner.classList.remove('show');
-    });
+      // =========================================================================
+      // TOP-LEVEL MICROPHONE BRIDGE (runs on GitHub Pages HTTPS, never blocked)
+      // =========================================================================
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var voiceOverlay = document.getElementById('pwa-voice-overlay');
+      var micBtn = document.getElementById('pwa-mic-btn');
+      var micIcon = document.getElementById('pwa-mic-icon');
+      var voiceStatus = document.getElementById('pwa-voice-status');
+      var voicePreview = document.getElementById('pwa-voice-preview');
+
+      var topVoiceRec = null;
+      var topVoiceActive = false;
+      var topVoiceBaseText = '';
+      var topVoiceLatestText = '';
+      var restartTimer = null;
+
+      function updateOverlayUI(recording) {
+        if (recording) {
+          micBtn.classList.add('recording');
+          micIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+          voiceStatus.textContent = 'Ouvindo... fale o gasto e toque no botão vermelho para parar.';
+        } else {
+          micBtn.classList.remove('recording');
+          micIcon.innerHTML = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+          voiceStatus.textContent = topVoiceLatestText
+            ? 'Gravação parada. Toque no microfone para continuar ou em "Usar este texto".'
+            : 'Toque no microfone acima e fale o lançamento';
+        }
+        voicePreview.textContent = topVoiceLatestText || 'O texto falado aparecerá aqui em tempo real...';
+      }
+
+      function openVoiceOverlay(existingText) {
+        topVoiceBaseText = (existingText || '').trim();
+        topVoiceLatestText = topVoiceBaseText;
+        updateOverlayUI(false);
+        voiceOverlay.classList.add('open');
+      }
+
+      function closeVoiceOverlay(sendFinal) {
+        stopTopVoice(false);
+        voiceOverlay.classList.remove('open');
+        if (sendFinal && topVoiceLatestText) {
+          postToApp({ type: 'DS_VOICE_RESULT', text: topVoiceLatestText });
+        }
+        postToApp({ type: 'DS_VOICE_STOPPED' });
+      }
+
+      function stopTopVoice(notifyApp) {
+        topVoiceActive = false;
+        clearTimeout(restartTimer);
+        if (topVoiceRec) {
+          try { topVoiceRec.onend = null; topVoiceRec.onerror = null; topVoiceRec.stop(); } catch (e) {}
+          topVoiceRec = null;
+        }
+        updateOverlayUI(false);
+        if (notifyApp !== false) {
+          postToApp({ type: 'DS_VOICE_STOPPED' });
+        }
+      }
+
+      function launchRecognitionSession(fromDirectGesture) {
+        if (!SpeechRec) {
+          voiceStatus.textContent = 'Reconhecimento de voz não disponível neste navegador.';
+          postToApp({ type: 'DS_VOICE_ERROR', reason: 'unsupported' });
+          return;
+        }
+        clearTimeout(restartTimer);
+        if (topVoiceRec) {
+          try { topVoiceRec.onend = null; topVoiceRec.onerror = null; topVoiceRec.stop(); } catch (e) {}
+          topVoiceRec = null;
+        }
+        try {
+          var rec = new SpeechRec();
+          rec.lang = 'pt-BR';
+          rec.interimResults = true;
+          rec.continuous = true;
+          topVoiceRec = rec;
+
+          rec.onstart = function () {
+            if (!topVoiceActive) return;
+            updateOverlayUI(true);
+            postToApp({ type: 'DS_VOICE_STARTED' });
+          };
+
+          rec.onresult = function (event) {
+            var sessionFinal = '';
+            var sessionInterim = '';
+            for (var i = 0; i < event.results.length; i++) {
+              var seg = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                sessionFinal += seg + ' ';
+              } else {
+                sessionInterim += seg;
+              }
+            }
+            var parts = [];
+            if (topVoiceBaseText) parts.push(topVoiceBaseText);
+            if (sessionFinal.trim()) parts.push(sessionFinal.trim());
+            if (sessionInterim.trim()) parts.push(sessionInterim.trim());
+            topVoiceLatestText = parts.join(' ').trim();
+            voicePreview.textContent = topVoiceLatestText || 'Ouvindo...';
+            postToApp({ type: 'DS_VOICE_RESULT', text: topVoiceLatestText });
+          };
+
+          rec.onerror = function (ev) {
+            var code = ev && ev.error ? ev.error : 'unknown';
+            if ((code === 'no-speech' || code === 'aborted') && topVoiceActive) {
+              return;
+            }
+            topVoiceActive = false;
+            updateOverlayUI(false);
+            if (!fromDirectGesture && (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture')) {
+              voiceOverlay.classList.add('open');
+              voiceStatus.textContent = 'Toque no microfone acima para liberar o áudio no aparelho.';
+              postToApp({ type: 'DS_VOICE_STOPPED' });
+              return;
+            }
+            if (code === 'not-allowed' || code === 'service-not-allowed') {
+              voiceStatus.textContent = 'Permissão de microfone bloqueada. Libere o microfone nas configurações do navegador.';
+            } else {
+              voiceStatus.textContent = 'Não foi possível captar áudio (' + code + '). Toque no microfone para tentar de novo.';
+            }
+            postToApp({ type: 'DS_VOICE_ERROR', reason: code });
+          };
+
+          rec.onend = function () {
+            if (topVoiceActive) {
+              topVoiceBaseText = topVoiceLatestText;
+              restartTimer = setTimeout(function () {
+                if (topVoiceActive) launchRecognitionSession(fromDirectGesture);
+              }, 180);
+              return;
+            }
+            updateOverlayUI(false);
+            postToApp({ type: 'DS_VOICE_STOPPED' });
+          };
+
+          rec.start();
+        } catch (e) {
+          topVoiceActive = false;
+          updateOverlayUI(false);
+          if (!fromDirectGesture) {
+            voiceOverlay.classList.add('open');
+            voiceStatus.textContent = 'Toque no microfone acima para iniciar a gravação.';
+            postToApp({ type: 'DS_VOICE_STOPPED' });
+          } else {
+            voiceStatus.textContent = 'Erro ao abrir microfone. Tente novamente.';
+            postToApp({ type: 'DS_VOICE_ERROR', reason: 'start-failed' });
+          }
+        }
+      }
+
+      function startTopVoice(existingText, fromDirectGesture) {
+        topVoiceBaseText = (existingText || '').trim();
+        topVoiceLatestText = topVoiceBaseText;
+        topVoiceActive = true;
+        if (fromDirectGesture) {
+          updateOverlayUI(true);
+        }
+        launchRecognitionSession(fromDirectGesture);
+      }
+
+      micBtn.addEventListener('click', function () {
+        if (topVoiceActive) {
+          stopTopVoice(true);
+        } else {
+          startTopVoice(topVoiceLatestText, true);
+        }
+      });
+
+      document.getElementById('pwa-voice-clear').addEventListener('click', function () {
+        stopTopVoice(false);
+        topVoiceBaseText = '';
+        topVoiceLatestText = '';
+        updateOverlayUI(false);
+        postToApp({ type: 'DS_VOICE_RESULT', text: '' });
+      });
+
+      document.getElementById('pwa-voice-done').addEventListener('click', function () {
+        closeVoiceOverlay(true);
+      });
+
+      document.getElementById('pwa-voice-close').addEventListener('click', function () {
+        closeVoiceOverlay(true);
+      });
+
+      // =========================================================================
+      // BACK BUTTON / GESTURE GUARD (Android & Desktop Browser)
+      // =========================================================================
+      var allowRealExit = false;
+      var topGuardArmed = false;
+
+      function armTopBackGuard() {
+        if (allowRealExit) return;
+        try {
+          if (!history.state || history.state.dsGuard !== 'app') {
+            history.replaceState({ dsGuard: 'base' }, '', location.href);
+            history.pushState({ dsGuard: 'app' }, '', location.href);
+          }
+          topGuardArmed = true;
+        } catch (e) {}
+      }
+
+      if (!isIOS) {
+        window.addEventListener('load', armTopBackGuard);
+        window.addEventListener('pointerdown', armTopBackGuard, { passive: true });
+        window.addEventListener('popstate', function () {
+          if (allowRealExit) return;
+          if (voiceOverlay.classList.contains('open')) {
+            closeVoiceOverlay(true);
+            try { history.pushState({ dsGuard: 'app' }, '', location.href); } catch (e) {}
+            return;
+          }
+          try { history.pushState({ dsGuard: 'app' }, '', location.href); } catch (e) {}
+          postToApp({ type: 'DS_BACK_PRESSED' });
+        });
+      }
+
+      // =========================================================================
+      // MESSAGE BRIDGE WITH GOOGLE APPS SCRIPT IFRAME
+      // =========================================================================
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (!data || typeof data !== 'object' || !data.type) return;
+
+        if (data.type === 'DS_PWA_PING') {
+          appFrameSource = event.source;
+          armTopBackGuard();
+          postToApp({ type: 'DS_PWA_PONG', hasSpeech: Boolean(SpeechRec) });
+        } else if (data.type === 'DS_ARM_BACK') {
+          appFrameSource = event.source;
+          armTopBackGuard();
+        } else if (data.type === 'DS_VOICE_START') {
+          appFrameSource = event.source;
+          // Open sleek top-level overlay if needed, or start directly when permitted
+          openVoiceOverlay(data.existingText || '');
+          startTopVoice(data.existingText || '', false);
+        } else if (data.type === 'DS_VOICE_STOP') {
+          stopTopVoice(true);
+          voiceOverlay.classList.remove('open');
+        } else if (data.type === 'DS_CONFIRM_EXIT') {
+          allowRealExit = true;
+          topGuardArmed = false;
+          try { window.close(); } catch (e) {}
+          var stepsBack = 1 + (data.hasIframeGuard ? 1 : 0);
+          try { history.go(-stepsBack); } catch (e) {}
+          setTimeout(function () {
+            try { window.close(); } catch (e) {}
+            showPwaToast('Toque em Voltar mais uma vez para sair do app.');
+          }, 260);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
