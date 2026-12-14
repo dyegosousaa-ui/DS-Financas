@@ -11,12 +11,12 @@
   <meta name="apple-mobile-web-app-title" content="DS Finanças" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0b0f19" />
-  <link rel="manifest" href="./manifest.json?v=3" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=3" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="manifest" href="./manifest.json?v=4" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=4" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=4" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -288,7 +288,7 @@
 </head>
 <body>
   <div id="splash">
-    <img class="logo-img" src="./apple-touch-icon.png?v=3" alt="DS Finanças" />
+    <img class="logo-img" src="./apple-touch-icon.png?v=4" alt="DS Finanças" />
     <p style="color:#94a3b8;font-size:13px;font-weight:600;">Carregando DS Finanças...</p>
     <a class="fallback-link" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
       Se pedir login Google, toque aqui para abrir direto
@@ -297,7 +297,7 @@
 
   <div id="ios-screen" class="hide">
     <div class="ios-card">
-      <img class="logo-img" src="./apple-touch-icon.png?v=3" alt="DS Finanças" />
+      <img class="logo-img" src="./apple-touch-icon.png?v=4" alt="DS Finanças" />
       <div class="ios-title">DS <span>Finanças</span></div>
       <p class="ios-sub">No iPhone/iPad, o login seguro com sua conta Google abre direto no Safari.</p>
       <div class="ios-tip">
@@ -315,7 +315,7 @@
   <iframe id="app-frame" title="DS Finanças" allow="microphone *; clipboard-write *"></iframe>
 
   <div id="install-banner">
-    <img src="./apple-touch-icon.png?v=3" alt="DS" />
+    <img src="./apple-touch-icon.png?v=4" alt="DS" />
     <button id="install-btn" type="button">Instalar DS Finanças</button>
     <button id="dismiss-btn" type="button" aria-label="Fechar">&times;</button>
   </div>
@@ -353,7 +353,7 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js?v=3').then(function (reg) {
+          navigator.serviceWorker.register('./sw.js?v=4').then(function (reg) {
             try { reg.update(); } catch (e) {}
           }).catch(function () {});
         });
@@ -659,6 +659,15 @@
         } else if (data.type === 'DS_VOICE_STOP') {
           stopTopVoice(true);
           voiceOverlay.classList.remove('open');
+        } else if (data.type === 'DS_GOOGLE_LOGOUT') {
+          allowRealExit = true;
+          topGuardArmed = false;
+          try { localStorage.clear(); } catch (e) {}
+          try { sessionStorage.clear(); } catch (e) {}
+          var logoutUrl = (typeof data.url === 'string' && data.url.indexOf('https://accounts.google.com/') === 0)
+            ? data.url
+            : 'https://accounts.google.com/Logout';
+          window.location.replace(logoutUrl);
         } else if (data.type === 'DS_CONFIRM_EXIT') {
           allowRealExit = true;
           topGuardArmed = false;
