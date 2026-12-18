@@ -11,12 +11,12 @@
   <meta name="apple-mobile-web-app-title" content="DS Finanças" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0b0f19" />
-  <link rel="manifest" href="./manifest.json?v=4" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=4" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=4" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=4" />
+  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=5" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=5" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=5" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -288,7 +288,7 @@
 </head>
 <body>
   <div id="splash">
-    <img class="logo-img" src="./apple-touch-icon.png?v=4" alt="DS Finanças" />
+    <img class="logo-img" src="./apple-touch-icon.png?v=5" alt="DS Finanças" />
     <p style="color:#94a3b8;font-size:13px;font-weight:600;">Carregando DS Finanças...</p>
     <a class="fallback-link" href="https://script.google.com/macros/s/AKfycbyFgZrtpxnYaIMCJTtyruJtkdhHwbGQIw4uuMT0E09xJYQ8Jx1EPTDz6ORBzh4HBQ2DSQ/exec">
       Se pedir login Google, toque aqui para abrir direto
@@ -297,7 +297,7 @@
 
   <div id="ios-screen" class="hide">
     <div class="ios-card">
-      <img class="logo-img" src="./apple-touch-icon.png?v=4" alt="DS Finanças" />
+      <img class="logo-img" src="./apple-touch-icon.png?v=5" alt="DS Finanças" />
       <div class="ios-title">DS <span>Finanças</span></div>
       <p class="ios-sub">No iPhone/iPad, o login seguro com sua conta Google abre direto no Safari.</p>
       <div class="ios-tip">
@@ -315,7 +315,7 @@
   <iframe id="app-frame" title="DS Finanças" allow="microphone *; clipboard-write *"></iframe>
 
   <div id="install-banner">
-    <img src="./apple-touch-icon.png?v=4" alt="DS" />
+    <img src="./apple-touch-icon.png?v=5" alt="DS" />
     <button id="install-btn" type="button">Instalar DS Finanças</button>
     <button id="dismiss-btn" type="button" aria-label="Fechar">&times;</button>
   </div>
@@ -353,7 +353,7 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js?v=4').then(function (reg) {
+          navigator.serviceWorker.register('./sw.js?v=5').then(function (reg) {
             try { reg.update(); } catch (e) {}
           }).catch(function () {});
         });
@@ -363,12 +363,30 @@
       var splash = document.getElementById('splash');
       var iosScreen = document.getElementById('ios-screen');
       var appFrameSource = null;
+      var appFrameOrigin = null;
+
+      // Only the Google Apps Script app may command this shell (voice,
+      // logout, exit). Its content is served from script.google.com and
+      // from *.googleusercontent.com subdomains; anything else is ignored.
+      function isTrustedAppOrigin(origin) {
+        if (origin === 'https://script.google.com') return true;
+        try {
+          var host = new URL(origin).hostname;
+          return host === 'googleusercontent.com' ||
+            host.slice(-'.googleusercontent.com'.length) === '.googleusercontent.com';
+        } catch (e) {
+          return false;
+        }
+      }
 
       function postToApp(payload) {
         var target = appFrameSource || (frame && frame.contentWindow);
-        if (target) {
-          try { target.postMessage(payload, '*'); } catch (e) {}
-        }
+        if (!target) return;
+        // Reply to the app's exact origin once it has identified itself
+        // with a trusted message (voice results can contain financial
+        // dictation). Before that first message the exact serving origin
+        // is unknown, so '*' is kept only for that initial handshake.
+        try { target.postMessage(payload, appFrameOrigin || '*'); } catch (e) {}
       }
 
       var pwaToastTimer = null;
@@ -641,8 +659,10 @@
       // MESSAGE BRIDGE WITH GOOGLE APPS SCRIPT IFRAME
       // =========================================================================
       window.addEventListener('message', function (event) {
+        if (!isTrustedAppOrigin(event.origin)) return;
         var data = event.data;
         if (!data || typeof data !== 'object' || !data.type) return;
+        appFrameOrigin = event.origin;
 
         if (data.type === 'DS_PWA_PING') {
           appFrameSource = event.source;

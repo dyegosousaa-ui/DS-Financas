@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ds-financas-shell-v4';
+const CACHE_NAME = 'ds-financas-shell-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
