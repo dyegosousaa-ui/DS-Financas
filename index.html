@@ -704,3 +704,75 @@
   </script>
 <a id="switch-account" href="#" title="Se aparecer Não foi possível abrir o arquivo, a conta Google padrão do navegador pode não ser a autorizada. Toque para escolher outra conta sem deslogar as demais.">Trocar conta Google</a><script>(function(){var ok=false;window.addEventListener('message',function(e){if(e.data&&e.data.type==='DS_PWA_PING')ok=true;});var a=document.getElementById('switch-account');var link=document.querySelector('.fallback-link');if(a&&link)a.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(link.href);if(location.search.indexOf('trocar-conta')>-1&&a)a.classList.add('show');setTimeout(function(){if(!ok&&a)a.classList.add('show');},6000);})();</script></body>
 </html>
+<script>
+/* DS45: instalacao real pela ponte com o app (Configuracoes > Instalar aplicativo).
+   O banner flutuante antigo fica desativado; quem pede a instalacao e o app. */
+(function(){
+  'use strict';
+  var st=document.createElement('style');
+  st.textContent='#install-banner{display:none!important}';
+  document.head.appendChild(st);
+  var ds45Prompt=null;
+  var ds45Source=null;
+  var ds45Origin=null;
+  function trusted(origin){
+    return origin==='https://script.google.com'
+      || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(origin||'');
+  }
+  function standalone(){
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone===true;
+  }
+  function send(msg){
+    try{
+      if(ds45Source&&ds45Origin)ds45Source.postMessage(msg,ds45Origin);
+      else{
+        var f=document.querySelector('iframe');
+        if(f&&f.contentWindow)f.contentWindow.postMessage(msg,'*');
+      }
+    }catch(e){}
+  }
+  function sendState(){
+    send({type:'DS_INSTALL_STATE',available:!!ds45Prompt&&!standalone(),standalone:standalone()});
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    ds45Prompt=e;
+    sendState();
+  });
+  window.addEventListener('appinstalled',function(){
+    ds45Prompt=null;
+    sendState();
+  });
+  window.addEventListener('message',function(ev){
+    if(!trusted(ev.origin))return;
+    var d=ev.data||{};
+    if(d.type!=='DS_INSTALL_QUERY'&&d.type!=='DS_INSTALL_REQUEST')return;
+    ds45Source=ev.source;
+    ds45Origin=ev.origin;
+    if(d.type==='DS_INSTALL_QUERY'){sendState();return;}
+    if(!ds45Prompt||standalone()){
+      send({type:'DS_INSTALL_RESULT',outcome:'unavailable'});
+      sendState();
+      return;
+    }
+    var p=ds45Prompt;
+    ds45Prompt=null;
+    try{
+      var r=p.prompt();
+      if(r&&r.catch)r.catch(function(){});
+    }catch(e){
+      send({type:'DS_INSTALL_RESULT',outcome:'unavailable'});
+      sendState();
+      return;
+    }
+    p.userChoice.then(function(choice){
+      send({type:'DS_INSTALL_RESULT',outcome:(choice&&choice.outcome)||'dismissed'});
+      sendState();
+    }).catch(function(){
+      send({type:'DS_INSTALL_RESULT',outcome:'unavailable'});
+      sendState();
+    });
+  });
+})();
+</script>
