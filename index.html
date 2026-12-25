@@ -284,7 +284,7 @@
       text-overflow: ellipsis;
     }
     #pwa-toast.show { opacity: 1; }
-  #switch-account{display:none;position:fixed;left:10px;bottom:78px;z-index:80;background:rgba(15,23,42,.92);border:1px solid #475569;color:#e2e8f0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45)} #switch-account.show{display:block} #switch-account:active{background:#1d4ed8;color:#fff} </style>
+  #switch-account{display:none;position:fixed;left:10px;bottom:78px;z-index:80;background:rgba(15,23,42,.92);border:1px solid #475569;color:#e2e8f0;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45)} #switch-account.show{display:block} #owner-account{display:none;position:fixed;left:10px;bottom:118px;z-index:81;background:#0b57d0;border:1px solid #93c5fd;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.5)} #owner-account.show{display:block} #switch-account:active{background:#1d4ed8;color:#fff} </style>
 </style></head>
 <body>
   <div id="splash">
@@ -702,7 +702,7 @@
       });
     })();
   </script>
-<a id="switch-account" href="#" title="Se aparecer Não foi possível abrir o arquivo, a conta Google padrão do navegador pode não ser a autorizada. Toque para escolher outra conta sem deslogar as demais.">Trocar conta Google</a><script>(function(){var ok=false;window.addEventListener('message',function(e){if(e.data&&e.data.type==='DS_PWA_PING')ok=true;});var a=document.getElementById('switch-account');var link=document.querySelector('.fallback-link');if(a&&link)a.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(link.href);if(location.search.indexOf('trocar-conta')>-1&&a)a.classList.add('show');setTimeout(function(){if(!ok&&a)a.classList.add('show');},6000);})();</script></body>
+<a id="switch-account" href="#" title="Se aparecer Não foi possível abrir o arquivo, a conta Google padrão do navegador pode não ser a autorizada. Toque para escolher outra conta sem deslogar as demais.">Trocar conta Google</a><a id="owner-account" href="#" title="Abre o app fixando a conta do dono (authuser), sem deslogar as outras contas. Se o Google pedir autorização, autorize nesta tela cheia.">Abrir como dyego.sousaa@gmail.com</a><script>(function(){var ok=false;window.addEventListener('message',function(e){if(e.data&&e.data.type==='DS_PWA_PING')ok=true;});var a=document.getElementById('switch-account');var link=document.querySelector('.fallback-link');if(a&&link)a.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(link.href);if(o)o.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(link.href+'?authuser='+encodeURIComponent('dyego.sousaa@gmail.com'));var conta=new URLSearchParams(location.search).get('conta');if(conta){var f=document.getElementById('app-frame');if(f)f.src=link.href+'?authuser='+encodeURIComponent(conta);}if(location.search.indexOf('trocar-conta')>-1&&a)a.classList.add('show');setTimeout(function(){if(!ok&&a)a.classList.add('show');},6000);})();</script></body>
 </html>
 <script>
 /* DS45: instalacao real pela ponte com o app (Configuracoes > Instalar aplicativo).
